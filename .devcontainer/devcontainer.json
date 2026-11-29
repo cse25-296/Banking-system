@@ -1,11 +1,12 @@
+
 {
-  "name": "Java Codespace",
-  "image": "mcr.microsoft.com/devcontainers/java:1-21-bullseye",
-  "features": {
-    "ghcr.io/devcontainers/features/git:1": {},
-    "ghcr.io/devcontainers/features/java:1": {
-      "version": "none",
-      "installMaven": "true"
+  "name": "Banking System JavaFX",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Banking System Desktop",
+      "onAutoForward": "openBrowser"
     }
   },
   "customizations": {
