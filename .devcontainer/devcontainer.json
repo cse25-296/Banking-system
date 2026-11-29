@@ -1,7 +1,7 @@
-
 {
   "name": "Banking System JavaFX",
   "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "postStartCommand": "bash .devcontainer/start-desktop.sh",
   "forwardPorts": [6080],
   "portsAttributes": {
     "6080": {
