@@ -1,1 +1,3 @@
 javafx-error.log
+target/
+*.class
