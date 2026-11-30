@@ -1,6 +1,13 @@
+
 {
   "name": "Banking System JavaFX",
-  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/java:25-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": true
+    }
+  },
   "postStartCommand": "bash .devcontainer/start-desktop.sh",
   "forwardPorts": [6080],
   "portsAttributes": {
