@@ -7,9 +7,10 @@
    <children>
       <Label layoutX="235.0" layoutY="35.0" text="Banking System Login" />
       <ComboBox fx:id="roleComboBox" layoutX="215.0" layoutY="85.0" prefWidth="170.0" promptText="Select Role" />
-      <TextField fx:id="usernameField" layoutX="215.0" layoutY="135.0" prefWidth="170.0" promptText="Enter User ID" />
+      <TextField fx:id="usernameField" layoutX="215.0" layoutY="135.0" prefWidth="170.0" promptText="Enter Username" />
       <PasswordField fx:id="passwordField" layoutX="215.0" layoutY="185.0" prefWidth="170.0" promptText="Enter Password" />
       <Button fx:id="loginButton" layoutX="255.0" layoutY="235.0" mnemonicParsing="false" onAction="#handleLogin" prefWidth="90.0" text="Login" />
-      <Label fx:id="messageLabel" layoutX="150.0" layoutY="285.0" prefWidth="300.0" textFill="RED" />
+      <Button layoutX="215.0" layoutY="275.0" mnemonicParsing="false" onAction="#handleResetPassword" prefWidth="170.0" text="Reset Password" />
+      <Label fx:id="messageLabel" layoutX="150.0" layoutY="320.0" prefWidth="300.0" textFill="RED" />
    </children>
 </AnchorPane>

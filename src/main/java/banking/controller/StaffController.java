@@ -4,6 +4,7 @@ import banking.*;
 import banking.dao.AccountDAO;
 import banking.dao.CustomerDAO;
 import banking.dao.TransactionDAO;
+import banking.dao.AuditDAO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class StaffController {
+    @FXML private Label staffWelcomeLabel;
     @FXML private ComboBox<String> customerCategoryBox;
     @FXML private TextField firstNameField;
     @FXML private TextField surnameField;
@@ -34,13 +36,27 @@ public class StaffController {
     @FXML private ComboBox<String> statusComboBox;
     @FXML private Label manageStatusLabel;
     @FXML private TextArea reportOutputArea;
+    @FXML private TextField staffAccountField;
+    @FXML private TextField staffAmountField;
 
     private final CustomerDAO customerDAO = new CustomerDAO();
     private final AccountDAO accountDAO = new AccountDAO();
     private final TransactionDAO transactionDAO = new TransactionDAO();
+    private final AuditDAO auditDAO = new AuditDAO();
+
+    private String getStaffId() {
+        return BankDataStore.getLoggedInStaff() == null
+                ? "SYSTEM"
+                : BankDataStore.getLoggedInStaff().getStaffId();
+    }
 
     @FXML
     public void initialize() {
+        BankStaff staff = BankDataStore.getLoggedInStaff();
+        if (staff != null) {
+            staffWelcomeLabel.setText("Bank Staff Administration Portal - "
+                    + staff.getFirstName() + " " + staff.getSurname());
+        }
         customerCategoryBox.getItems().addAll("Regular Customer", "Company Customer");
         customerCategoryBox.setValue("Regular Customer");
 
@@ -98,6 +114,8 @@ public class StaffController {
                 String txId = "TX-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
                 transactionDAO.saveTransaction(new Transaction(txId, accNum, "OPENING_DEPOSIT", deposit, deposit));
             }
+            auditDAO.log(getStaffId(), "ACCOUNT_OPENED",
+                    "Opened " + type + " " + accNum + " for " + custId);
 
             statusLabel.setText("Saved to DB: " + category + " (" + custId + ") with " + type + " (" + accNum + ")!");
         } catch (NumberFormatException e) {
@@ -121,7 +139,60 @@ public class StaffController {
                 return;
             }
             accountDAO.updateStatus(acc.getAccountNumber(), newStatus);
+            auditDAO.log(getStaffId(), "ACCOUNT_STATUS_CHANGED",
+                    acc.getAccountNumber() + " changed to " + newStatus);
             manageStatusLabel.setText("Database updated: " + acc.getAccountNumber() + " is now " + newStatus + ".");
+        } catch (Exception e) {
+            manageStatusLabel.setText("Database error: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void handleStaffDeposit() {
+        processStaffTransaction("DEPOSIT");
+    }
+
+    @FXML
+    public void handleStaffWithdraw() {
+        processStaffTransaction("WITHDRAWAL");
+    }
+
+    private void processStaffTransaction(String transactionType) {
+        String accNum = staffAccountField.getText().trim();
+        if (accNum.isEmpty()) {
+            manageStatusLabel.setText("Enter an account number.");
+            return;
+        }
+        try {
+            Account account = accountDAO.findByAccountNumber(accNum);
+            if (account == null) {
+                manageStatusLabel.setText("Account '" + accNum + "' was not found.");
+                return;
+            }
+            if ("WITHDRAWAL".equals(transactionType) && account instanceof SavingsAccount) {
+                manageStatusLabel.setText("Withdrawals are strictly prohibited on Savings Accounts.");
+                return;
+            }
+            BigDecimal amount = new BigDecimal(staffAmountField.getText().trim());
+            if ("DEPOSIT".equals(transactionType)) {
+                account.deposit(amount);
+            } else {
+                account.withdraw(amount);
+            }
+            accountDAO.updateBalance(account.getAccountNumber(), account.getBalance());
+            String txId = "TX-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+            transactionDAO.saveTransaction(new Transaction(
+                    txId, account.getAccountNumber(), "STAFF_" + transactionType,
+                    amount, account.getBalance()));
+            auditDAO.log(getStaffId(), "STAFF_" + transactionType,
+                    "Account " + account.getAccountNumber() + " amount " + amount);
+            manageStatusLabel.setText(transactionType + " successful. New balance: BWP "
+                    + account.getBalance().toPlainString());
+            staffAmountField.clear();
+        } catch (NumberFormatException e) {
+            manageStatusLabel.setText("Please enter a valid numeric amount.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            manageStatusLabel.setText(e.getMessage());
         } catch (Exception e) {
             manageStatusLabel.setText("Database error: " + e.getMessage());
         }
@@ -193,6 +264,9 @@ public class StaffController {
 
     @FXML
     public void handleLogout(ActionEvent event) throws Exception {
+        if (BankDataStore.getLoggedInStaff() != null) {
+            auditDAO.log(getStaffId(), "LOGOUT", "Bank staff logged out");
+        }
         BankDataStore.setLoggedInStaff(null);
         Parent root = FXMLLoader.load(getClass().getResource("/banking/view/LoginView.fxml"));
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();

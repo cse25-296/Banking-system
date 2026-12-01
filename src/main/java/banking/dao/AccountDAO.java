@@ -51,6 +51,38 @@ public class AccountDAO {
         }
     }
 
+    public void updateBranch(String accountNumber, String branch) throws Exception {
+        String sql = "UPDATE accounts SET branch = ? WHERE account_number = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, branch);
+            ps.setString(2, accountNumber);
+            ps.executeUpdate();
+        }
+    }
+
+    public void transferBalance(String sourceAccount, BigDecimal sourceBalance,
+                                String targetAccount, BigDecimal targetBalance) throws Exception {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE accounts SET balance = ? WHERE account_number = ?")) {
+                ps.setString(1, sourceBalance.toPlainString());
+                ps.setString(2, sourceAccount);
+                ps.executeUpdate();
+                ps.setString(1, targetBalance.toPlainString());
+                ps.setString(2, targetAccount);
+                ps.executeUpdate();
+                conn.commit();
+            } catch (Exception e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
     public Account findByAccountNumber(String accountNumber) throws Exception {
         String sql = "SELECT * FROM accounts WHERE LOWER(account_number) = LOWER(?)";
         try (Connection conn = DatabaseConnection.getConnection();

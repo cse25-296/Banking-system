@@ -3,6 +3,8 @@ package banking.controller;
 import banking.*;
 import banking.dao.AccountDAO;
 import banking.dao.TransactionDAO;
+import banking.dao.CustomerDAO;
+import banking.dao.AuditDAO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -27,9 +29,14 @@ public class AccountController {
     @FXML private TextField targetAccountField;
     @FXML private Label statusLabel;
     @FXML private TextArea transactionHistoryArea;
+    @FXML private TextField addressField;
+    @FXML private TextField phoneField;
+    @FXML private TextField emailField;
 
     private final AccountDAO accountDAO = new AccountDAO();
     private final TransactionDAO transactionDAO = new TransactionDAO();
+    private final CustomerDAO customerDAO = new CustomerDAO();
+    private final AuditDAO auditDAO = new AuditDAO();
 
     private Customer currentCustomer;
     private List<Account> accounts;
@@ -38,9 +45,11 @@ public class AccountController {
     public void initialize() {
         currentCustomer = BankDataStore.getLoggedInCustomer();
         if (currentCustomer != null) {
-            welcomeLabel.setText("Welcome, " + currentCustomer.getFirstName() + " " + currentCustomer.getSurname()
-                    + " (" + currentCustomer.getCustomerId() + ")");
+            welcomeLabel.setText("Welcome, " + currentCustomer.getFirstName() + " " + currentCustomer.getSurname());
             accounts = currentCustomer.getAccounts();
+            addressField.setText(currentCustomer.getAddress());
+            phoneField.setText(currentCustomer.getPhone());
+            emailField.setText(currentCustomer.getEmail());
             for (Account acc : accounts) {
                 accountSelector.getItems().add(acc.getAccountNumber() + " (" + acc.getClass().getSimpleName() + ")");
             }
@@ -168,8 +177,8 @@ public class AccountController {
             target.deposit(amount);
 
             // Persist both updated balances and both transaction logs in SQLite
-            accountDAO.updateBalance(source.getAccountNumber(), source.getBalance());
-            accountDAO.updateBalance(target.getAccountNumber(), target.getBalance());
+            accountDAO.transferBalance(source.getAccountNumber(), source.getBalance(),
+                    target.getAccountNumber(), target.getBalance());
             recordTx(source.getAccountNumber(), "TRANSFER_OUT -> " + target.getAccountNumber(), amount, source.getBalance());
             recordTx(target.getAccountNumber(), "TRANSFER_IN <- " + source.getAccountNumber(), amount, target.getBalance());
 
@@ -220,10 +229,33 @@ public class AccountController {
     private void recordTx(String accNum, String type, BigDecimal amount, BigDecimal balAfter) throws Exception {
         String txId = "TX-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         transactionDAO.saveTransaction(new Transaction(txId, accNum, type, amount, balAfter));
+        auditDAO.log(currentCustomer == null ? "SYSTEM" : currentCustomer.getCustomerId(),
+                "TRANSACTION_" + type, accNum + ": " + amount);
+    }
+
+    @FXML
+    public void handleUpdateDetails() {
+        if (currentCustomer == null) return;
+        try {
+            String address = addressField.getText().trim();
+            String phone = phoneField.getText().trim();
+            String email = emailField.getText().trim();
+            currentCustomer.updateContactDetails(address, phone, email);
+            customerDAO.updateCustomerDetails(
+                    currentCustomer.getCustomerId(), address, phone, email);
+            auditDAO.log(currentCustomer.getCustomerId(), "CUSTOMER_UPDATE",
+                    "Updated contact details");
+            statusLabel.setText("Personal details updated successfully.");
+        } catch (Exception e) {
+            statusLabel.setText("Unable to update details: " + e.getMessage());
+        }
     }
 
     @FXML
     public void handleLogout(ActionEvent event) throws Exception {
+        if (currentCustomer != null) {
+            auditDAO.log(currentCustomer.getCustomerId(), "LOGOUT", "Customer logged out");
+        }
         BankDataStore.setLoggedInCustomer(null);
         Parent root = FXMLLoader.load(getClass().getResource("/banking/view/LoginView.fxml"));
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();

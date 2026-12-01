@@ -39,3 +39,19 @@ CREATE TABLE IF NOT EXISTS transactions (
                                             transaction_date TEXT NOT NULL,
                                             FOREIGN KEY (account_number) REFERENCES accounts(account_number)
     );
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    role TEXT NOT NULL,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    audit_id TEXT PRIMARY KEY,
+    user_id TEXT,
+    action TEXT NOT NULL,
+    details TEXT,
+    audit_date TEXT NOT NULL
+);

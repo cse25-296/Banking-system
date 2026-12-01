@@ -62,6 +62,15 @@
 
     <Label fx:id="statusLabel" textFill="BLUE"/>
 
+    <Separator/>
+    <Label text="Personal Details:"/>
+    <HBox spacing="10.0">
+        <TextField fx:id="addressField" prefWidth="220.0" promptText="Address"/>
+        <TextField fx:id="phoneField" prefWidth="120.0" promptText="Phone"/>
+        <TextField fx:id="emailField" prefWidth="180.0" promptText="Email"/>
+        <Button mnemonicParsing="false" onAction="#handleUpdateDetails" text="Update Details"/>
+    </HBox>
+
     <Label text="Transaction History:"/>
     <TextArea fx:id="transactionHistoryArea" editable="false" prefHeight="150.0" promptText="Recent transactions will appear here..."/>
 </VBox>

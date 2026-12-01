@@ -13,7 +13,7 @@
     </padding>
 
     <HBox alignment="CENTER_LEFT" spacing="15.0">
-        <Label text="Bank Staff Administration Portal">
+        <Label fx:id="staffWelcomeLabel" text="Bank Staff Administration Portal">
             <font>
                 <Font name="System Bold" size="18.0"/>
             </font>
@@ -78,6 +78,15 @@
                             <Button mnemonicParsing="false" onAction="#handleUpdateAccountStatus" text="Update Status"/>
                         </HBox>
                         <Label fx:id="manageStatusLabel" textFill="BLUE"/>
+
+                        <Separator/>
+                        <Label text="Process Customer Transaction:"/>
+                        <HBox spacing="10.0">
+                            <TextField fx:id="staffAccountField" prefWidth="180.0" promptText="Account number"/>
+                            <TextField fx:id="staffAmountField" prefWidth="150.0" promptText="Amount (BWP)"/>
+                            <Button mnemonicParsing="false" onAction="#handleStaffDeposit" text="Deposit"/>
+                            <Button mnemonicParsing="false" onAction="#handleStaffWithdraw" text="Withdraw"/>
+                        </HBox>
 
                         <Separator/>
 

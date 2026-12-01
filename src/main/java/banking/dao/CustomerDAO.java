@@ -67,6 +67,18 @@ public class CustomerDAO {
         return list;
     }
 
+    public void updateCustomerDetails(String customerId, String address, String phone, String email) throws Exception {
+        String sql = "UPDATE customers SET address = ?, phone = ?, email = ? WHERE customer_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, address);
+            ps.setString(2, phone);
+            ps.setString(3, email);
+            ps.setString(4, customerId);
+            ps.executeUpdate();
+        }
+    }
+
     public BankStaff findStaffByIdOrFirstName(String query) throws Exception {
         String sql = "SELECT * FROM bank_staff WHERE LOWER(staff_id) = LOWER(?) OR LOWER(first_name) = LOWER(?)";
         try (Connection conn = DatabaseConnection.getConnection();

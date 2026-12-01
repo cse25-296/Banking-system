@@ -1,3 +1,6 @@
 javafx-error.log
 target/
 *.class
+presentation-demo-credentials.txt
+*.demo-credentials.txt
+banking.db.backup-*.sqlite

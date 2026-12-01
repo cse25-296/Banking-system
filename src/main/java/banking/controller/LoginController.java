@@ -3,6 +3,8 @@ package banking.controller;
 import banking.BankStaff;
 import banking.Customer;
 import banking.dao.CustomerDAO;
+import banking.dao.UserDAO;
+import banking.dao.AuditDAO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -19,6 +21,8 @@ public class LoginController {
     @FXML private Label messageLabel;
 
     private final CustomerDAO customerDAO = new CustomerDAO();
+    private final UserDAO userDAO = new UserDAO();
+    private final AuditDAO auditDAO = new AuditDAO();
 
     @FXML
     public void initialize() {
@@ -39,25 +43,54 @@ public class LoginController {
 
         try {
             if ("Bank Staff".equals(role)) {
-                BankStaff matchedStaff = customerDAO.findStaffByIdOrFirstName(userInput);
-                if (matchedStaff != null && "1234".equals(password)) {
+                String staffId = userDAO.findUserId(userInput, "STAFF");
+                BankStaff matchedStaff = staffId == null
+                        ? null : customerDAO.findStaffByIdOrFirstName(staffId);
+                if (matchedStaff != null && userDAO.authenticate(userInput, password, "STAFF")) {
                     BankDataStore.setLoggedInStaff(matchedStaff);
+                    auditDAO.log(matchedStaff.getStaffId(), "LOGIN", "Bank staff logged in");
                     switchScene(event, "/banking/view/StaffView.fxml", "Bank Staff Portal");
                 } else {
-                    messageLabel.setText("Invalid staff login (try STF-001 or Kabo / 1234).");
+                    messageLabel.setText("Invalid staff username or password.");
                 }
             } else {
-                Customer matchedCustomer = customerDAO.findByIdOrFirstName(userInput);
-                if (matchedCustomer != null && "1234".equals(password)) {
+                String customerId = userDAO.findUserId(userInput, "CUSTOMER");
+                Customer matchedCustomer = customerId == null
+                        ? null : customerDAO.findByIdOrFirstName(customerId);
+                if (matchedCustomer != null && userDAO.authenticate(userInput, password, "CUSTOMER")) {
                     BankDataStore.setLoggedInCustomer(matchedCustomer);
+                    auditDAO.log(matchedCustomer.getCustomerId(), "LOGIN", "Customer logged in");
                     switchScene(event, "/banking/view/AccountView.fxml", "Customer Dashboard");
                 } else {
-                    messageLabel.setText("Invalid customer login (try CUST-001 or Thabo / 1234).");
+                    messageLabel.setText("Invalid customer username or password.");
                 }
             }
         } catch (Exception e) {
             messageLabel.setText("Database error: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    @FXML
+    public void handleResetPassword() {
+        String username = usernameField.getText().trim();
+        String newPassword = passwordField.getText();
+        if (username.isEmpty() || newPassword.isEmpty()) {
+            messageLabel.setText("Enter your username and a new password.");
+            return;
+        }
+        try {
+            if (userDAO.resetPassword(username, newPassword)) {
+                auditDAO.log(username, "PASSWORD_RESET", "Password reset successfully");
+                messageLabel.setText("Password reset successfully.");
+                passwordField.clear();
+            } else {
+                messageLabel.setText("User was not found.");
+            }
+        } catch (IllegalArgumentException e) {
+            messageLabel.setText(e.getMessage());
+        } catch (Exception e) {
+            messageLabel.setText(e.getMessage());
         }
     }
 
