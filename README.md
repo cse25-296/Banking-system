@@ -50,6 +50,62 @@ Run the project's automated tests with:
 ```sh
 mvn clean test
 ```
+
+## DAO Testing
+
+The Data Access Object (DAO) layer is responsible for communicating with the SQLite database. DAO tests check that the application can save, retrieve, and update data correctly.
+
+### Running DAO Tests
+
+Run these commands from the project root directory:
+
+**CustomerDAO Test**
+
+```sh
+mvn test -Dtest=CustomerDAOTest
+```
+
+**AccountDAO Test**
+
+```sh
+mvn test -Dtest=AccountDAOTest
+```
+
+**UserDAO Test**
+
+```sh
+mvn test -Dtest=UserDAOTest
+```
+
+**AuditDAO Test**
+
+```sh
+mvn test -Dtest=AuditDAOTest
+```
+
+**Run all DAO tests together**
+
+```sh
+mvn test -Dtest="*DAOTest"
+```
+
+**Run the complete test suite**
+
+```sh
+mvn clean test
+```
+
+### DAO Test Coverage
+
+| Test class | What it checks |
+| --- | --- |
+| `CustomerDAOTest` | Saving, retrieving, updating, and handling a customer that does not exist |
+| `AccountDAOTest` | Creating and retrieving accounts, updating balances and status, and retrieving accounts by customer |
+| `UserDAOTest` | Saving and retrieving users, handling invalid usernames, verifying passwords, and ensuring passwords are not stored as plain text |
+| `AuditDAOTest` | Saving and retrieving audit events and checking their recorded details |
+
+The DAO tests use temporary SQLite test databases to isolate test data from the application's `banking.db` presentation database.
+
 ## System Testing
 
 The Banking System was manually tested using the JavaFX graphical user interface. The following tests were performed:
