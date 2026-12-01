@@ -38,9 +38,10 @@ are not automatically created each time the application starts.
 ## Presentation Accounts
 
 The submitted demonstration database contains 10 fictional users (8 customers
-and 2 bank staff), 10 linked accounts, and 21 transactions. The lecturer will
-receive the unique demonstration login credentials separately. No usernames or
-passwords are published in this README.
+and 2 bank staff), 10 linked accounts, and 21 transactions.
+
+The demonstration login credentials are provided in
+`presentation-demo-credentials.txt`.
 
 ## Testing
 
