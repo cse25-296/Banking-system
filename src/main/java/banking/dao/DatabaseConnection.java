@@ -10,9 +10,10 @@ import java.util.stream.Collectors;
 
 public class DatabaseConnection {
     private static final String URL = "jdbc:sqlite:banking.db";
+    private static final String URL_PROPERTY = "banking.database.url";
 
     public static Connection getConnection() throws Exception {
-        return DriverManager.getConnection(URL);
+        return DriverManager.getConnection(System.getProperty(URL_PROPERTY, URL));
     }
 
     public static void initializeDatabase() {
